@@ -65,7 +65,24 @@ class AsmLoadWordNode(AsmASTNode):
     r_c: AsmOperandNode
 
 
-AsmInstructionNode = Union[AsmBinaryNode, AsmBranchZeroNode, AsmSetNode, AsmLoadWordNode]
+class AsmStoreWordNode(AsmASTNode):
+    node_type: Literal["AsmStoreWordNode"] = "AsmStoreWordNode"
+    r_address: AsmOperandNode
+    r_value: AsmOperandNode
+
+
+class AsmHaltNode(AsmASTNode):
+    node_type: Literal["AsmHaltNode"] = "AsmHaltNode"
+
+
+class AsmLabelNode(AsmASTNode):
+    node_type: Literal["AsmLabelNode"] = "AsmLabelNode"
+    identifier: str
+
+
+AsmInstructionNode = Union[
+    AsmBinaryNode, AsmBranchZeroNode, AsmSetNode, AsmLoadWordNode, AsmHaltNode
+]
 
 
 class AsmFunctionNode(AsmASTNode):

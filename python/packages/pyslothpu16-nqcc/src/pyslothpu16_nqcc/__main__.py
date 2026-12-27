@@ -6,7 +6,7 @@ import shutil
 from nqcc.frontend import FrontEnd
 
 from ._invoke_gcc import preprocess_c_file
-from .codegen import codegen_driver, AsmProgramNode
+from .codegen import AsmProgramNode, codegen_driver
 
 _DESC = "A simple C compiler, based on that in Nora Sandler's book."
 

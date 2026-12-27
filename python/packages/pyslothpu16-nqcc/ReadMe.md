@@ -20,9 +20,9 @@ In general, a full program will consist of:
 
 - A preamble
     - Set up any globals (eventually)
-    - Set R14 to 65534 (i.e. the top of the stack is at the far end of memory)
-    - Set R15 to 0 (no base pointer from caller)
-    - Set memory location 65534 to point to the final halt instruction (see below)
+    - Set R14 to 65532 (i.e. the top of the stack is at the far end of memory - 2)
+    - Set R15 to 65534 (i.e. the stack base is at the far end of memory)
+    - Set memory location 65532 to point to the final halt instruction (see below)
 - A call to `main()`
     - Will need two separate SET calls to build the full address
     - Will use BRANCHZERO for the actual call

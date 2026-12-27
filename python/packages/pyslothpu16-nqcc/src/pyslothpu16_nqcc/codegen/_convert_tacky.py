@@ -35,9 +35,9 @@ _BINARY_OPERATOR_MAP: dict[Type[TackyBinaryOperator], Type] = {
     TackySubtract: AsmSubtract,
 }
 
-_RETURN_REGISTER = 13
-_RSP = 14
-_RBP = 15
+RETURN_REGISTER = 13
+RSP = 14
+RBP = 15
 
 
 def convert_tacky_operand(
@@ -93,10 +93,10 @@ def convert_tacky_instruction(tacky_instruction: TackyInstruction) -> list[AsmIn
         case TackyReturnNode():
             # Get the return value into R13
             _ = convert_tacky_operand(
-                tacky_instruction.value, instrs=instrs, target_register=_RETURN_REGISTER
+                tacky_instruction.value, instrs=instrs, target_register=RETURN_REGISTER
             )
-            rsp = AsmRegisterNode(start_position=sp, value=_RSP)
-            rbp = AsmRegisterNode(start_position=sp, value=_RBP)
+            rsp = AsmRegisterNode(start_position=sp, value=RSP)
+            rbp = AsmRegisterNode(start_position=sp, value=RBP)
 
             r0 = AsmRegisterNode(start_position=sp, value=0)
             r2 = AsmRegisterNode(start_position=sp, value=2)
