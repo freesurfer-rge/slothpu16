@@ -8,7 +8,7 @@ At the time of writing, only Part I of the book has been implemented in `nqcc`. 
 
 SlothPU16 does not have any special registers beyond the program counter and the instruction register. Nor are there any special instructions, such as `pushq`, `popq` or `ret` to help with managing the stack. We shall use the following conventions:
 
-- R0 will hold function return values
+- R13 will hold function return values
 - R14 will hold the _stack pointer_ - that is, it points to the top of the stack. On function entry, the value of the two bytes beginning at this address are the return address of the current function.
 - R15 will hold the _base pointer_ - the base of the stack. The value of the two bytes beginning at this address is the base pointer for the caller's stack frame
 
