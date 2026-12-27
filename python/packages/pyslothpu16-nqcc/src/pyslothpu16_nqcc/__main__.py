@@ -6,6 +6,7 @@ import shutil
 from nqcc.frontend import FrontEnd
 
 from ._invoke_gcc import preprocess_c_file
+from .codegen import codegen_driver, AsmProgramNode
 
 _DESC = "A simple C compiler, based on that in Nora Sandler's book."
 
@@ -82,6 +83,10 @@ def main():
 
     _logger.info("Running tacking generation")
     fe.run_tacky_generation()
+
+    _logger.info("Running code generation")
+    asm_ast = codegen_driver(fe.tacky, fe.symbol_table, working_dir=args.working_dir)
+    assert isinstance(asm_ast, AsmProgramNode)
 
 
 if __name__ == "__main__":
