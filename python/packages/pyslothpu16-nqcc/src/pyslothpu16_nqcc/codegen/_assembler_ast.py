@@ -9,7 +9,7 @@ class AsmASTNode(BaseModel):
 
 class AsmRegisterNode(AsmASTNode):
     node_type: Literal["AsmRegisterNode"] = "AsmRegisterNode"
-    value: int = Field(min=0, max=15)
+    value: int = Field(ge=0, le=15)
 
 AsmOperandNode = Union[AsmRegisterNode]
 
@@ -49,3 +49,30 @@ class AsmBranchZeroNode(AsmASTNode):
     node_type: Literal["AsmBranchZeroNode"] = "AsmBranchZeroNode"
     r_address: AsmOperandNode
     r_condition: AsmOperandNode
+
+AsmInstructionNode = Union[
+    AsmBinaryNode, AsmBranchZeroNode
+]
+
+
+class AsmFunctionNode(AsmASTNode):
+    node_type: Literal["AsmFunctionNode"] = "AsmFunctionNode"
+    identifier: str
+    instructions: list[AsmInstructionNode]
+    stack_size: int = Field(ge=0, default=0)
+    is_global: bool
+
+
+class AsmStaticVariableNode(AsmASTNode):
+    node_type: Literal["AsmStaticVariableNode"] = "AsmStaticVariableNode"
+    identifier: str
+    is_global: bool
+    init: int
+
+
+AsmDefinitionNode = Union[AsmFunctionNode, AsmStaticVariableNode]
+
+
+class AsmProgramNode(AsmASTNode):
+    node_type: Literal["AsmFunctionNode"] = "AsmFunctionNode"
+    definitions: list[AsmDefinitionNode]
