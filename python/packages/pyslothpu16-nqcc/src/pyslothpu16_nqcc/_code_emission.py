@@ -37,8 +37,16 @@ def _store_int_in_register(target: AsmRegisterNode, value: int) -> list[AsmInstr
     result.append(AsmSetNode(start_position=0, value=hi, target=r0))
     result.append(AsmSetNode(start_position=0, value=lo, target=r1))
     result.append(AsmSetNode(start_position=0, value=8, target=r2))
-    result.append(AsmBinaryNode(start_position=0, operator=AsmBarrel, r_a=r0, r_b=r2, r_c=r0))
-    result.append(AsmBinaryNode(start_position=0, operator=AsmAdd, r_a=r0, r_b=r1, r_c=target))
+    result.append(
+        AsmBinaryNode(
+            start_position=0, operator=AsmBarrel(start_position=0), r_a=r0, r_b=r2, r_c=r0
+        )
+    )
+    result.append(
+        AsmBinaryNode(
+            start_position=0, operator=AsmAdd(start_position=0), r_a=r0, r_b=r1, r_c=target
+        )
+    )
 
     return result
 
@@ -65,8 +73,16 @@ def _store_ref_in_register(target: AsmRegisterNode, label: str) -> list[AsmInstr
             target=r1,
         )
     )
-    result.append(AsmBinaryNode(start_position=0, operator=AsmBarrel, r_a=r0, r_b=r2, r_c=r0))
-    result.append(AsmBinaryNode(start_position=0, operator=AsmAdd, r_a=r0, r_b=r1, r_c=target))
+    result.append(
+        AsmBinaryNode(
+            start_position=0, operator=AsmBarrel(start_position=0), r_a=r0, r_b=r2, r_c=r0
+        )
+    )
+    result.append(
+        AsmBinaryNode(
+            start_position=0, operator=AsmAdd(start_position=0), r_a=r0, r_b=r1, r_c=target
+        )
+    )
 
     return result
 
@@ -126,3 +142,5 @@ def emit_assembler(
     assert working_dir.exists(), f"Unable to find working directory {working_dir}"
 
     flattened_asm = flatten_program(asm_ast, symbol_table)
+
+    return working_dir

@@ -5,8 +5,9 @@ import shutil
 
 from nqcc.frontend import FrontEnd
 
+from ._code_emission import emit_assembler
 from ._invoke_gcc import preprocess_c_file
-from .codegen import AsmProgramNode, codegen_driver
+from .codegen import codegen_driver
 
 _DESC = "A simple C compiler, based on that in Nora Sandler's book."
 
@@ -86,7 +87,12 @@ def main():
 
     _logger.info("Running code generation")
     asm_ast = codegen_driver(fe.tacky, fe.symbol_table, working_dir=args.working_dir)
-    assert isinstance(asm_ast, AsmProgramNode)
+
+    _logger.info("Emitting assembler")
+    asm_path = emit_assembler(
+        asm_ast, fe.symbol_table, working_dir=args.working_dir, file_stem=args.target.stem
+    )
+    assert isinstance(asm_path, pathlib.Path)
 
 
 if __name__ == "__main__":

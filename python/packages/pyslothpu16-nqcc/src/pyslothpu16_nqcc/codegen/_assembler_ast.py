@@ -81,7 +81,13 @@ class AsmLabelNode(AsmASTNode):
 
 
 AsmInstructionNode = Union[
-    AsmBinaryNode, AsmBranchZeroNode, AsmSetNode, AsmLoadWordNode, AsmHaltNode
+    AsmBinaryNode,
+    AsmBranchZeroNode,
+    AsmSetNode,
+    AsmLoadWordNode,
+    AsmHaltNode,
+    AsmStoreWordNode,
+    AsmLabelNode,
 ]
 
 
