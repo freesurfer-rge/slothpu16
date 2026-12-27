@@ -7,22 +7,27 @@ class AsmASTNode(BaseModel):
     node_type: str = Field(frozen=True)
     start_position: int
 
+
 class AsmRegisterNode(AsmASTNode):
     node_type: Literal["AsmRegisterNode"] = "AsmRegisterNode"
     value: int = Field(ge=0, le=15)
 
+
 AsmOperandNode = Union[AsmRegisterNode]
 
 # -----------------------------------
+
 
 class AsmIdentifierByte(AsmASTNode):
     node_type: Literal["AsmIdentifierByte"] = "AsmIdentifierByte"
     label: str
     target_byte: Literal["low", "high"]
 
+
 class AsmSetNode(AsmASTNode):
     node_type: Literal["AsmSetNode"] = "AsmSetNode"
     value: int | AsmIdentifierByte
+    target: AsmOperandNode
 
 
 class AsmAdd(AsmASTNode):
@@ -33,10 +38,12 @@ class AsmSubtract(AsmASTNode):
     node_type: Literal["AsmSubtract"] = "AsmSubtract"
 
 
-AsmBinaryOperator = Union[
-    AsmAdd,
-    AsmSubtract
-]
+class AsmBarrel(AsmASTNode):
+    node_type: Literal["AsmBarrel"] = "AsmBarrel"
+
+
+AsmBinaryOperator = Union[AsmAdd, AsmSubtract, AsmBarrel]
+
 
 class AsmBinaryNode(AsmASTNode):
     node_type: Literal["AsmBinaryNode"] = "AsmBinaryNode"
@@ -45,14 +52,20 @@ class AsmBinaryNode(AsmASTNode):
     r_b: AsmOperandNode
     r_c: AsmOperandNode
 
+
 class AsmBranchZeroNode(AsmASTNode):
     node_type: Literal["AsmBranchZeroNode"] = "AsmBranchZeroNode"
     r_address: AsmOperandNode
     r_condition: AsmOperandNode
 
-AsmInstructionNode = Union[
-    AsmBinaryNode, AsmBranchZeroNode
-]
+
+class AsmLoadWordNode(AsmASTNode):
+    node_type: Literal["AsmLoadWordNode"] = "AsmLoadWordNode"
+    r_address: AsmOperandNode
+    r_c: AsmOperandNode
+
+
+AsmInstructionNode = Union[AsmBinaryNode, AsmBranchZeroNode, AsmSetNode, AsmLoadWordNode]
 
 
 class AsmFunctionNode(AsmASTNode):
