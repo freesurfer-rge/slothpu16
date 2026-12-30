@@ -73,7 +73,7 @@ def main(
     with open(preprocessed_file_path, "r") as f:
         c_source = f.read()
 
-    fe = FrontEnd(c_source, working_dir=args.working_dir)
+    fe = FrontEnd(c_source, working_dir=working_dir)
 
     _logger.info("Running lexer")
     fe.run_lexer()
@@ -88,7 +88,7 @@ def main(
     fe.run_tacky_generation()
 
     _logger.info("Running code generation")
-    asm_ast = codegen_driver(fe.tacky, fe.symbol_table, working_dir=args.working_dir)
+    asm_ast = codegen_driver(fe.tacky, fe.symbol_table, working_dir=working_dir)
 
     _logger.info("Emitting assembler")
     asm_path = target.with_suffix(_ASSEMBLY_EXTENSION)
@@ -96,8 +96,12 @@ def main(
     return asm_path
 
 
-if __name__ == "__main__":
+def cli() -> None:
     args = parse_args()
-    _ = main(
+    main(
         target=args.target, working_dir=args.working_dir, preprocessor_defines=args.define_list
     )
+
+
+if __name__ == "__main__":
+    cli()
