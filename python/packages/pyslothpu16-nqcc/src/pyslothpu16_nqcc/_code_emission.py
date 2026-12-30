@@ -27,8 +27,6 @@ _BINARY_OP_MAP: dict[Type[AsmBinaryOperator], str] = {AsmAdd: "add", AsmBarrel: 
 
 FINAL_HALT = "final_program_halt"
 
-ASSEMBLY_EXTENSION = ".slothpu16"
-
 
 class CodeEmitter:
     def __init__(self):
@@ -215,17 +213,10 @@ def flatten_program(asm_prog: AsmProgramNode, symbol_table: SymbolTable) -> Code
 
 
 def emit_assembler(
-    asm_ast: AsmProgramNode, symbol_table: SymbolTable, *, working_dir: pathlib.Path, file_stem: str
-) -> pathlib.Path:
-    assert working_dir.exists(), f"Unable to find working directory {working_dir}"
-
+    asm_ast: AsmProgramNode, symbol_table: SymbolTable, *, target_output: pathlib.Path
+) -> None:
     code_emitter = flatten_program(asm_ast, symbol_table)
 
     code_emitter.fixup_labels()
 
-    output_file = file_stem + ASSEMBLY_EXTENSION
-    output_path = working_dir / output_file
-
-    code_emitter.write_output(output_path)
-
-    return working_dir
+    code_emitter.write_output(target_output)
