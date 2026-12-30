@@ -23,11 +23,11 @@ def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
         )
 
         emu = SlothPU16(asm_file=output_file)
-        for i in range(MAX_STEPS):
+        for _i in range(MAX_STEPS):
             emu.advance()
             if emu.halted:
                 break
-        assert i < MAX_STEPS - 1, f"Program did not halt after {MAX_STEPS} steps"
+        assert _i < MAX_STEPS - 1, f"Program did not halt after {MAX_STEPS} steps"
 
         # Main will return in register 13
         emu_return = emu.registers[13]
