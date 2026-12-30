@@ -62,8 +62,6 @@ class CodeEmitter:
                     pass
 
     def write_output(self, target_file: pathlib.Path) -> None:
-        assert not target_file.exists(), f"File {target_file} exists!"
-
         with open(target_file, "w") as of:
             for instr in self.instructions:
                 match instr:
