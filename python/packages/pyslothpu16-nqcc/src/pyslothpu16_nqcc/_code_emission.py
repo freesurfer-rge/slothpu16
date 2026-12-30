@@ -1,5 +1,4 @@
 import pathlib
-
 from typing import Type
 
 from nqcc.frontend.semantic_analysis import SymbolTable
@@ -10,22 +9,21 @@ from .codegen import (
     AsmAdd,
     AsmBarrel,
     AsmBinaryNode,
+    AsmBinaryOperator,
     AsmBranchZeroNode,
     AsmFunctionNode,
     AsmHaltNode,
     AsmIdentifierByte,
     AsmInstructionNode,
     AsmLabelNode,
+    AsmLoadWordNode,
     AsmProgramNode,
     AsmRegisterNode,
     AsmSetNode,
-    AsmStoreWordNode,AsmIdentifierByte,AsmBinaryOperator, AsmLoadWordNode
+    AsmStoreWordNode,
 )
 
-_BINARY_OP_MAP: dict[Type[AsmBinaryOperator], str] ={
-    AsmAdd: "add",
-    AsmBarrel: "barrel"
-}
+_BINARY_OP_MAP: dict[Type[AsmBinaryOperator], str] = {AsmAdd: "add", AsmBarrel: "barrel"}
 
 FINAL_HALT = "final_program_halt"
 
@@ -66,7 +64,7 @@ class CodeEmitter:
                     pass
 
     def write_output(self, target_file: pathlib.Path) -> None:
-        assert not target_file.exists(),f"File {target_file} exists!"
+        assert not target_file.exists(), f"File {target_file} exists!"
 
         with open(target_file, "w") as of:
             for instr in self.instructions:
@@ -75,7 +73,9 @@ class CodeEmitter:
                         of.write(f"# {instr.identifier}\n")
                     case AsmBinaryNode():
                         opcode = _BINARY_OP_MAP[type(instr.operator)]
-                        of.write(f"{opcode} R{instr.r_a.value} R{instr.r_b.value} R{instr.r_c.value}\n")
+                        of.write(
+                            f"{opcode} R{instr.r_a.value} R{instr.r_b.value} R{instr.r_c.value}\n"
+                        )
 
                     case AsmLoadWordNode():
                         of.write(f"loadw R{instr.r_address.value} R{instr.r_c.value}\n")
@@ -84,7 +84,9 @@ class CodeEmitter:
                         of.write(f"storew R{instr.r_address.value} R{instr.r_value.value}\n")
 
                     case AsmBranchZeroNode():
-                        of.write(f"branchzero R{instr.r_address.value} R{instr.r_condition.value}\n")
+                        of.write(
+                            f"branchzero R{instr.r_address.value} R{instr.r_condition.value}\n"
+                        )
 
                     case AsmSetNode():
                         of.write(f"set {instr.value} R{instr.target.value}\n")
@@ -95,7 +97,6 @@ class CodeEmitter:
                     case _:
                         raise ValueError(f"Unrecognised: {instr}")
 
-                
 
 def _store_int_in_register(target: AsmRegisterNode, value: int) -> list[AsmInstructionNode]:
     assert value >= 0 and value < 65536
@@ -221,7 +222,6 @@ def emit_assembler(
     code_emitter = flatten_program(asm_ast, symbol_table)
 
     code_emitter.fixup_labels()
-
 
     output_file = file_stem + ASSEMBLY_EXTENSION
     output_path = working_dir / output_file
