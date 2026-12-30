@@ -5,11 +5,15 @@ import shutil
 
 from nqcc.frontend import FrontEnd
 
+from ._code_emission import emit_assembler
 from ._invoke_gcc import preprocess_c_file
+from .codegen import codegen_driver
 
 _DESC = "A simple C compiler, based on that in Nora Sandler's book."
 
 _DEFAULT_WORKING_DIR = "temp-nqcc"
+
+_ASSEMBLY_EXTENSION = ".slothpu16"
 
 _WORKING_DIR_DESC = f"""\
 Directory to store intermediate files. By default
@@ -51,25 +55,25 @@ def parse_args():
     return args
 
 
-def main():
-    args = parse_args()
+def main(
+    *, target: pathlib.Path, working_dir: pathlib.Path, preprocessor_defines: list[str]
+) -> pathlib.Path:
+    assert target.exists(), f"Target {target} does not exist!"
 
-    assert args.target.exists(), f"Target {args.target} does not exist!"
-
-    if args.working_dir.exists():
-        _logger.warning("Deleting working directory %s", args.working_dir)
-        shutil.rmtree(args.working_dir)
-    args.working_dir.mkdir()
+    if working_dir.exists():
+        _logger.warning("Deleting working directory %s", working_dir)
+        shutil.rmtree(working_dir)
+    working_dir.mkdir()
 
     _logger.info("Running preprocessor")
     preprocessed_file_path = preprocess_c_file(
-        args.target, args.working_dir, macro_defines=args.define_list
+        target, working_dir, macro_defines=preprocessor_defines
     )
 
     with open(preprocessed_file_path, "r") as f:
         c_source = f.read()
 
-    fe = FrontEnd(c_source, working_dir=args.working_dir)
+    fe = FrontEnd(c_source, working_dir=working_dir)
 
     _logger.info("Running lexer")
     fe.run_lexer()
@@ -83,6 +87,19 @@ def main():
     _logger.info("Running tacking generation")
     fe.run_tacky_generation()
 
+    _logger.info("Running code generation")
+    asm_ast = codegen_driver(fe.tacky, fe.symbol_table, working_dir=working_dir)
+
+    _logger.info("Emitting assembler")
+    asm_path = target.with_suffix(_ASSEMBLY_EXTENSION)
+    emit_assembler(asm_ast, fe.symbol_table, target_output=asm_path)
+    return asm_path
+
+
+def cli() -> None:
+    args = parse_args()
+    main(target=args.target, working_dir=args.working_dir, preprocessor_defines=args.define_list)
+
 
 if __name__ == "__main__":
-    main()
+    cli()

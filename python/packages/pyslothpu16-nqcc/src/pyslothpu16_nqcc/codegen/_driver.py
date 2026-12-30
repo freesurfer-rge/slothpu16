@@ -1,0 +1,30 @@
+import logging
+import pathlib
+
+from nqcc.frontend.semantic_analysis import SymbolTable
+from nqcc.frontend.tacky import TackyProgramNode
+
+from ._assembler_ast import AsmProgramNode
+from ._convert_tacky import convert_tacky_program
+
+CONVERTED_FILE = "asm.0.ast"
+
+
+_logger = logging.getLogger("nqcc-slothpu16")
+
+
+def _write_output(asm_prog: AsmProgramNode, output_path: pathlib.Path) -> None:
+    with open(output_path, "w") as of:
+        of.write(asm_prog.model_dump_json(indent=4))
+
+
+def codegen_driver(
+    source_ast: TackyProgramNode, symbol_table: SymbolTable, *, working_dir: pathlib.Path
+) -> AsmProgramNode:
+    assert working_dir.exists(), f"Unable to find working directory {working_dir}"
+
+    _logger.info("Converting from Tacky")
+    asm_ast_0 = convert_tacky_program(source_ast)
+    _write_output(asm_ast_0, working_dir / CONVERTED_FILE)
+
+    return asm_ast_0

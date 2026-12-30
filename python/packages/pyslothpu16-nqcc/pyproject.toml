@@ -11,7 +11,7 @@ dependencies = [
 
 
 [project.scripts]
-pyslothpu16-nqcc = "pyslothpu16_nqcc:main"
+pyslothpu16-nqcc = "pyslothpu16_nqcc:cli"
 
 [tool.uv.sources]
 nqcc-frontend = { git = "https://github.com/freesurfer-rge/nqcc", subdirectory = "packages/nqcc-frontend" }
