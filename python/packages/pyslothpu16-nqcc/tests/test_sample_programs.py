@@ -3,14 +3,14 @@ import subprocess
 import tempfile
 
 import pytest
-
-from pyslothpu16_nqcc import main as nqcc_main
 from pyslothpu16_emulator import SlothPU16
+from pyslothpu16_nqcc import main as nqcc_main
 
 MAX_STEPS = 500
 
+
 @pytest.mark.parametrize("v1", [0, 2, 12])
-def test_simple_return(v1: int, sample_program_dir: pathlib.Path)-> None:
+def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
     source_file = sample_program_dir / "simple_return.c"
     assert source_file.exists(), f"Not found: {source_file}"
 
@@ -18,14 +18,16 @@ def test_simple_return(v1: int, sample_program_dir: pathlib.Path)-> None:
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = pathlib.Path(tmp_dir)
-        output_file = nqcc_main(target=source_file, working_dir=tmp_path, preprocessor_defines=preproc_defines)
+        output_file = nqcc_main(
+            target=source_file, working_dir=tmp_path, preprocessor_defines=preproc_defines
+        )
 
         emu = SlothPU16(asm_file=output_file)
         for i in range(MAX_STEPS):
             emu.advance()
             if emu.halted:
                 break
-        assert i<MAX_STEPS-1, f"Program did not halt after {MAX_STEPS} steps"
+        assert i < MAX_STEPS - 1, f"Program did not halt after {MAX_STEPS} steps"
 
         # Main will return in register 13
         emu_return = emu.registers[13]

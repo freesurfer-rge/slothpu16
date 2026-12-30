@@ -98,9 +98,7 @@ def main(
 
 def cli() -> None:
     args = parse_args()
-    main(
-        target=args.target, working_dir=args.working_dir, preprocessor_defines=args.define_list
-    )
+    main(target=args.target, working_dir=args.working_dir, preprocessor_defines=args.define_list)
 
 
 if __name__ == "__main__":
