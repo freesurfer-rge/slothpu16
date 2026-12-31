@@ -6,15 +6,10 @@ import pytest
 from pyslothpu16_emulator import SlothPU16
 from pyslothpu16_nqcc import main as nqcc_main
 
-MAX_STEPS = 500
 
-
-@pytest.mark.parametrize("v1", [0, 2, 12])
-def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
-    source_file = sample_program_dir / "simple_return.c"
+def compare_to_gcc(source_file: pathlib.Path, preproc_defines: list[str], *, max_steps: int):
     assert source_file.exists(), f"Not found: {source_file}"
-
-    preproc_defines = [f"V1={v1}"]
+    assert max_steps > 0
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = pathlib.Path(tmp_dir)
@@ -23,11 +18,11 @@ def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
         )
 
         emu = SlothPU16(asm_file=output_file)
-        for _i in range(MAX_STEPS):
+        for _i in range(max_steps):
             emu.advance()
             if emu.halted:
                 break
-        assert _i < MAX_STEPS - 1, f"Program did not halt after {MAX_STEPS} steps"
+        assert _i < max_steps - 1, f"Program did not halt after {max_steps} steps"
 
         # Main will return in register 13
         emu_return = emu.registers[13]
@@ -44,3 +39,13 @@ def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
 
         assert emu_return == gcc_exec.returncode
     output_file.unlink()
+
+
+@pytest.mark.parametrize("v1", [0, 2, 12])
+def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
+    source_file = sample_program_dir / "simple_return.c"
+    assert source_file.exists(), f"Not found: {source_file}"
+
+    preproc_defines = [f"V1={v1}"]
+
+    compare_to_gcc(source_file, preproc_defines, max_steps=50)
