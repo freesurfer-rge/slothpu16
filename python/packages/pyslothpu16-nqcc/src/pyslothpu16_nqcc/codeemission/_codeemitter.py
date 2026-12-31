@@ -41,6 +41,9 @@ class CodeEmitter:
             self.add_instruction(instr)
 
     def fixup_labels(self) -> None:
+        # Instructions for branching to labels still have the string
+        # reference and not the actual program location
+        # These are embedded in 'set' nodes
         for instr in self.instructions:
             match instr:
                 case AsmSetNode():
