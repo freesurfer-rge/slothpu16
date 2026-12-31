@@ -1,5 +1,4 @@
 import pathlib
-from typing import Type
 
 from nqcc.frontend.semantic_analysis import SymbolTable
 
@@ -9,14 +8,12 @@ from pyslothpu16_nqcc.codegen import (
     AsmAdd,
     AsmBarrel,
     AsmBinaryNode,
-    AsmBinaryOperator,
     AsmBranchZeroNode,
     AsmFunctionNode,
     AsmHaltNode,
     AsmIdentifierByte,
     AsmInstructionNode,
     AsmLabelNode,
-    AsmLoadWordNode,
     AsmProgramNode,
     AsmRegisterNode,
     AsmSetNode,
@@ -26,7 +23,6 @@ from pyslothpu16_nqcc.codegen import (
 from ._codeemitter import CodeEmitter
 
 FINAL_HALT = "final_program_halt"
-
 
 
 def _store_int_in_register(target: AsmRegisterNode, value: int) -> list[AsmInstructionNode]:

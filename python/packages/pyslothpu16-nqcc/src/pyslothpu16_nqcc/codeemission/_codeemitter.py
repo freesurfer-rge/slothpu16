@@ -2,27 +2,22 @@ import pathlib
 from typing import Type
 
 from pyslothpu16_nqcc.codegen import (
-    RBP,
-    RSP,
     AsmAdd,
     AsmBarrel,
     AsmBinaryNode,
     AsmBinaryOperator,
     AsmBranchZeroNode,
-    AsmFunctionNode,
     AsmHaltNode,
     AsmIdentifierByte,
     AsmInstructionNode,
     AsmLabelNode,
     AsmLoadWordNode,
-    AsmProgramNode,
-    AsmRegisterNode,
     AsmSetNode,
     AsmStoreWordNode,
 )
 
-
 _BINARY_OP_MAP: dict[Type[AsmBinaryOperator], str] = {AsmAdd: "add", AsmBarrel: "barrel"}
+
 
 class CodeEmitter:
     def __init__(self):
@@ -41,7 +36,7 @@ class CodeEmitter:
                 self.next_pc += 2
         self.instructions.append(instr)
 
-    def append_instruction_list(self, instr_list: list[AsmInstructionNode])-> None:
+    def append_instruction_list(self, instr_list: list[AsmInstructionNode]) -> None:
         for instr in instr_list:
             self.add_instruction(instr)
 
