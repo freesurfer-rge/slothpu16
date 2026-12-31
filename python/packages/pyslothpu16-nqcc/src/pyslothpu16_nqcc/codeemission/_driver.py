@@ -26,6 +26,8 @@ FINAL_HALT = "final_program_halt"
 
 
 def _store_int_in_register(target: AsmRegisterNode, value: int) -> list[AsmInstructionNode]:
+    # Code required to get a two byte integer into the designated register
+    # Since we can only SET a single byte, have to shift and add
     assert value >= 0 and value < 65536
     assert target.value > 2
 
@@ -54,6 +56,9 @@ def _store_int_in_register(target: AsmRegisterNode, value: int) -> list[AsmInstr
 
 
 def _store_ref_in_register(target: AsmRegisterNode, label: str) -> list[AsmInstructionNode]:
+    # Similar to _store_int_in_register, but we don't know the actual
+    # value. So have the SET instructions reference the high and low
+    # bytes of the desired label
     assert target.value > 2
 
     r0 = AsmRegisterNode(start_position=0, value=0)
