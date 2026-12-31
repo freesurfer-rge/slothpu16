@@ -5,7 +5,7 @@ import shutil
 
 from nqcc.frontend import FrontEnd
 
-from ._code_emission import emit_assembler
+from .codeemission import emit_assembler
 from ._invoke_gcc import preprocess_c_file
 from .codegen import codegen_driver
 

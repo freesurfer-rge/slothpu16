@@ -105,10 +105,8 @@ def flatten_program(asm_prog: AsmProgramNode, symbol_table: SymbolTable) -> Code
     rbp = AsmRegisterNode(start_position=0, value=RBP)
 
     # Set up RSP and RBP
-    for instr in _store_int_in_register(rsp, 65532):
-        result.add_instruction(instr)
-    for instr in _store_int_in_register(rbp, 65534):
-        result.add_instruction(instr)
+    result.append_instruction_list(_store_int_in_register(rsp, 65532))
+    result.append_instruction_list(_store_int_in_register(rbp, 65534))
 
     # Set r13 to be zero
     result.add_instruction(AsmSetNode(start_position=0, value=0, target=r13))
@@ -117,13 +115,11 @@ def flatten_program(asm_prog: AsmProgramNode, symbol_table: SymbolTable) -> Code
     result.add_instruction(AsmStoreWordNode(start_position=0, r_address=rbp, r_value=r13))
 
     # Prepare the value pointed to by RSP
-    for instr in _store_ref_in_register(r12, FINAL_HALT):
-        result.add_instruction(instr)
+    result.append_instruction_list(_store_ref_in_register(r12, FINAL_HALT))
     result.add_instruction(AsmStoreWordNode(start_position=0, r_address=rsp, r_value=r12))
 
     # Now call 'main'
-    for instr in _store_ref_in_register(r12, "main"):
-        result.add_instruction(instr)
+    result.append_instruction_list(_store_ref_in_register(r12, "main"))
     result.add_instruction(AsmBranchZeroNode(start_position=0, r_address=r12, r_condition=r13))
 
     # And halt
@@ -137,8 +133,7 @@ def flatten_program(asm_prog: AsmProgramNode, symbol_table: SymbolTable) -> Code
                 result.add_instruction(
                     AsmLabelNode(start_position=defn.start_position, identifier=defn.identifier)
                 )
-                for instr in defn.instructions:
-                    result.add_instruction(instr)
+                result.append_instruction_list(defn.instructions)
             case _:
                 raise ValueError("Only AsmFunctionNode supported")
 
