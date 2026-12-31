@@ -26,6 +26,9 @@ class CodeEmitter:
         self.label_locations: dict[str, int] = {}
 
     def add_instruction(self, instr: AsmInstructionNode) -> None:
+        # Add an instruction to the internal list, keeping count
+        # of whether it's something for the processor itself
+        # or just a label
         assert isinstance(instr, AsmInstructionNode)
 
         match instr:
