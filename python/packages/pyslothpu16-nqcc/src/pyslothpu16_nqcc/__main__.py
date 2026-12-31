@@ -5,8 +5,8 @@ import shutil
 
 from nqcc.frontend import FrontEnd
 
-from ._code_emission import emit_assembler
 from ._invoke_gcc import preprocess_c_file
+from .codeemission import emit_assembler
 from .codegen import codegen_driver
 
 _DESC = "A simple C compiler, based on that in Nora Sandler's book."
