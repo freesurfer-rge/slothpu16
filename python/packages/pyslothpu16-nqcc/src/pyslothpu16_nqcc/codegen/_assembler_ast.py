@@ -13,7 +13,12 @@ class AsmRegisterNode(AsmASTNode):
     value: int = Field(ge=0, le=15)
 
 
-AsmOperandNode = Union[AsmRegisterNode]
+class AsmPseudoRegisterNode(AsmASTNode):
+    node_type: Literal["AsmPseudoRegisterNode"] = "AsmPseudoRegisterNode"
+    identifier: str
+
+
+AsmOperandNode = Union[AsmRegisterNode, AsmPseudoRegisterNode]
 
 # -----------------------------------
 

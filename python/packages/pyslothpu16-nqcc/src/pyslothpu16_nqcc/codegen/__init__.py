@@ -18,7 +18,7 @@ from ._assembler_ast import (
     AsmSetNode,
     AsmStaticVariableNode,
     AsmStoreWordNode,
-    AsmSubtract,
+    AsmSubtract,AsmPseudoRegisterNode
 )
 from ._convert_tacky import (
     RBP,
@@ -59,5 +59,5 @@ __all__ = [
     "convert_tacky_function",
     "convert_tacky_instruction",
     "convert_tacky_operand",
-    "convert_tacky_program",
+    "convert_tacky_program","AsmPseudoRegisterNode"
 ]

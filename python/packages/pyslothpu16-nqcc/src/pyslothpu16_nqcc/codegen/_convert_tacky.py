@@ -11,7 +11,7 @@ from nqcc.frontend.tacky import (
     TackyStaticVariableNode,
     TackySubtract,
     TackyValue,
-    TackyVarNode,
+    TackyVarNode,TackyBinaryNode
 )
 
 from ._assembler_ast import (
@@ -27,7 +27,7 @@ from ._assembler_ast import (
     AsmProgramNode,
     AsmRegisterNode,
     AsmSetNode,
-    AsmSubtract,
+    AsmSubtract,AsmPseudoRegisterNode, AsmBinaryOperator
 )
 
 _BINARY_OPERATOR_MAP: dict[Type[TackyBinaryOperator], Type] = {
@@ -81,10 +81,48 @@ def convert_tacky_operand(
                 )
             return target
         case TackyVarNode():
-            raise NotImplementedError("TBD")
+            return AsmPseudoRegisterNode(
+                start_position=tacky_value.start_position, identifier=tacky_value.identifier
+            )
         case _:
             raise ValueError(f"Unrecognised: {tacky_value}")
 
+
+def convert_tacky_binary_operator(tacky_operator: TackyBinaryOperator) -> AsmBinaryOperator:
+    if type(tacky_operator) not in _BINARY_OPERATOR_MAP:
+        # Div and Modulo handled separately
+        raise ValueError(f"Unrecognised binary: {tacky_operator}")
+
+    op_type = _BINARY_OPERATOR_MAP[type(tacky_operator)]
+    return op_type(start_position=tacky_operator.start_position)
+
+
+def convert_tack_binary_node(tacky_node: TackyBinaryNode) -> list[AsmInstructionNode]:
+    assert isinstance(tacky_node, TackyBinaryNode)
+    result: list[AsmInstructionNode] = []
+
+    # Get the 'left' and 'right' values into  R0 and R1
+    left = convert_tacky_operand(tacky_node.left, instrs=result, target_register=0)
+    right = convert_tacky_operand(tacky_node.right, instrs=result, target_register=1)
+    # Designate R2 for the final result
+    dest = convert_tacky_operand(tacky_node.dst, instrs=result, target_register=2)
+
+    sp = tacky_node.start_position
+    r0 = AsmRegisterNode(start_position=sp, value=0)
+    r1 = AsmRegisterNode(start_position=sp, value=0)
+    r2 = AsmRegisterNode(start_position=sp, value=2)
+
+    match tacky_node.operator:
+        case( TackyAdd() | TackySubtract()):
+            # Single instruction in SlothPU16
+            asm_bin_op = convert_tacky_binary_operator(tacky_node.operator)
+            i0_bin_op = AsmBinaryNode(start_position=sp, operator=asm_bin_op, r_a=r0, r_b=r1, r_c=r2)
+            result.append(i0_bin_op)
+        case _:
+            raise ValueError(f"Unrecognised: {tacky_node.operator}")
+            
+
+    return result
 
 def convert_tacky_instruction(tacky_instruction: TackyInstruction) -> list[AsmInstructionNode]:
     sp = tacky_instruction.start_position
@@ -128,6 +166,8 @@ def convert_tacky_instruction(tacky_instruction: TackyInstruction) -> list[AsmIn
 
             # Now branch back to the caller
             instrs.append(AsmBranchZeroNode(start_position=sp, r_address=r8, r_condition=r0))
+        case TackyBinaryNode():
+            instrs += convert_tack_binary_node(tacky_instruction)
         case _:
             raise ValueError(f"Unrecognised: {tacky_instruction}")
 
