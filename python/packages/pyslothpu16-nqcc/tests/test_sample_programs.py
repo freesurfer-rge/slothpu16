@@ -49,3 +49,15 @@ def test_simple_return(v1: int, sample_program_dir: pathlib.Path) -> None:
     preproc_defines = [f"V1={v1}"]
 
     compare_to_gcc(source_file, preproc_defines, max_steps=50)
+
+
+@pytest.mark.parametrize("v1", [12])
+@pytest.mark.parametrize("v2", [0])
+@pytest.mark.parametrize("op", ["+"])
+def test_binary_op_return(v1: int, v2: int, op: str, sample_program_dir: pathlib.Path) -> None:
+    source_file = sample_program_dir / "binary_op_return.c"
+    assert source_file.exists(), f"Not found: {source_file}"
+
+    preproc_defines = [f"V1={v1}", f"V2={v2}", f"OP={op}"]
+
+    compare_to_gcc(source_file, preproc_defines, max_steps=100)
