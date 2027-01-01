@@ -6,8 +6,10 @@ from nqcc.frontend.tacky import TackyProgramNode
 
 from ._assembler_ast import AsmProgramNode
 from ._convert_tacky import convert_tacky_program
+from ._pseudo_replace import PseudoRegisterReplacer
 
 CONVERTED_FILE = "asm.0.ast"
+PSEUDOREG_REPLACE_FILE = "asm.1.ast"
 
 
 _logger = logging.getLogger("nqcc-slothpu16")
@@ -26,5 +28,10 @@ def codegen_driver(
     _logger.info("Converting from Tacky")
     asm_ast_0 = convert_tacky_program(source_ast)
     _write_output(asm_ast_0, working_dir / CONVERTED_FILE)
+
+    _logger.info("Running Pseudoregister replacement")
+    prr = PseudoRegisterReplacer(symbol_table)
+    prr.pseudo_replace(asm_ast_0)
+    _write_output(asm_ast_0, working_dir / PSEUDOREG_REPLACE_FILE)
 
     return asm_ast_0

@@ -18,7 +18,12 @@ class AsmPseudoRegisterNode(AsmASTNode):
     identifier: str
 
 
-AsmOperandNode = Union[AsmRegisterNode, AsmPseudoRegisterNode]
+class AsmStackNode(AsmASTNode):
+    node_type: Literal["AsmStackNode"] = "AsmStackNode"
+    offset: int
+
+
+AsmOperandNode = Union[AsmRegisterNode, AsmPseudoRegisterNode, AsmStackNode]
 
 # -----------------------------------
 

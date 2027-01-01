@@ -2,6 +2,7 @@ from typing import Type
 
 from nqcc.frontend.tacky import (
     TackyAdd,
+    TackyBinaryNode,
     TackyBinaryOperator,
     TackyConstantIntNode,
     TackyFunctionNode,
@@ -11,13 +12,14 @@ from nqcc.frontend.tacky import (
     TackyStaticVariableNode,
     TackySubtract,
     TackyValue,
-    TackyVarNode,TackyBinaryNode
+    TackyVarNode,
 )
 
 from ._assembler_ast import (
     AsmAdd,
     AsmBarrel,
     AsmBinaryNode,
+    AsmBinaryOperator,
     AsmBranchZeroNode,
     AsmDefinitionNode,
     AsmFunctionNode,
@@ -25,9 +27,10 @@ from ._assembler_ast import (
     AsmLoadWordNode,
     AsmOperandNode,
     AsmProgramNode,
+    AsmPseudoRegisterNode,
     AsmRegisterNode,
     AsmSetNode,
-    AsmSubtract,AsmPseudoRegisterNode, AsmBinaryOperator
+    AsmSubtract,
 )
 
 _BINARY_OPERATOR_MAP: dict[Type[TackyBinaryOperator], Type] = {
@@ -108,21 +111,20 @@ def convert_tack_binary_node(tacky_node: TackyBinaryNode) -> list[AsmInstruction
     dest = convert_tacky_operand(tacky_node.dst, instrs=result, target_register=2)
 
     sp = tacky_node.start_position
-    r0 = AsmRegisterNode(start_position=sp, value=0)
-    r1 = AsmRegisterNode(start_position=sp, value=0)
-    r2 = AsmRegisterNode(start_position=sp, value=2)
 
     match tacky_node.operator:
-        case( TackyAdd() | TackySubtract()):
+        case TackyAdd() | TackySubtract():
             # Single instruction in SlothPU16
             asm_bin_op = convert_tacky_binary_operator(tacky_node.operator)
-            i0_bin_op = AsmBinaryNode(start_position=sp, operator=asm_bin_op, r_a=r0, r_b=r1, r_c=r2)
+            i0_bin_op = AsmBinaryNode(
+                start_position=sp, operator=asm_bin_op, r_a=left, r_b=right, r_c=dest
+            )
             result.append(i0_bin_op)
         case _:
             raise ValueError(f"Unrecognised: {tacky_node.operator}")
-            
 
     return result
+
 
 def convert_tacky_instruction(tacky_instruction: TackyInstruction) -> list[AsmInstructionNode]:
     sp = tacky_instruction.start_position

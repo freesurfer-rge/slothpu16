@@ -14,11 +14,13 @@ from ._assembler_ast import (
     AsmLoadWordNode,
     AsmOperandNode,
     AsmProgramNode,
+    AsmPseudoRegisterNode,
     AsmRegisterNode,
     AsmSetNode,
+    AsmStackNode,
     AsmStaticVariableNode,
     AsmStoreWordNode,
-    AsmSubtract,AsmPseudoRegisterNode
+    AsmSubtract,
 )
 from ._convert_tacky import (
     RBP,
@@ -30,6 +32,7 @@ from ._convert_tacky import (
     convert_tacky_program,
 )
 from ._driver import codegen_driver
+from ._pseudo_replace import PseudoRegisterReplacer
 
 __all__ = [
     "RBP",
@@ -50,14 +53,17 @@ __all__ = [
     "AsmLoadWordNode",
     "AsmOperandNode",
     "AsmProgramNode",
+    "AsmPseudoRegisterNode",
     "AsmRegisterNode",
     "AsmSetNode",
+    "AsmStackNode",
     "AsmStaticVariableNode",
     "AsmStoreWordNode",
     "AsmSubtract",
+    "PseudoRegisterReplacer",
     "codegen_driver",
     "convert_tacky_function",
     "convert_tacky_instruction",
     "convert_tacky_operand",
-    "convert_tacky_program","AsmPseudoRegisterNode"
+    "convert_tacky_program",
 ]
