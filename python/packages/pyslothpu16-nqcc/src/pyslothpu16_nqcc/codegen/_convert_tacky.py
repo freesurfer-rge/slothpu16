@@ -132,9 +132,17 @@ def convert_tacky_instruction(tacky_instruction: TackyInstruction) -> list[AsmIn
     match tacky_instruction:
         case TackyReturnNode():
             # Get the return value into R13
-            _ = convert_tacky_operand(
+            ret_operand = convert_tacky_operand(
                 tacky_instruction.value, instrs=instrs, target_register=RETURN_REGISTER
             )
+            match ret_operand:
+                case AsmRegisterNode():
+                    # Just do a sanity check
+                    assert ret_operand.value == RETURN_REGISTER
+                case AsmPseudoRegisterNode():
+                    raise NotImplementedError("TBD")
+                case _:
+                    raise ValueError(f"Unrecognised: {ret_operand}")
             rsp = AsmRegisterNode(start_position=sp, value=RSP)
             rbp = AsmRegisterNode(start_position=sp, value=RBP)
 
